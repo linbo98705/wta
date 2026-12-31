@@ -775,6 +775,9 @@
     function fillExportBackground(canvas) {
         const ctx = canvas.getContext('2d');
         ctx.save();
+        // html2canvas 返回的 context 可能残留 scale/translate 变换（实测 scale=2 且 translateX≈宽度），
+        // 不重置的话 fillRect(0,0,width,height) 会被变换推到画布外，补白完全失效（PNG 大片透明）
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalCompositeOperation = 'destination-over';
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, canvas.width, canvas.height);

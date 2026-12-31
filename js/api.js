@@ -64,6 +64,10 @@ function getRounds(draw_size) {
 
 const SEED_POSITION_TABLE = {
     // total_slots -> { seed_group_key: [positions (1-indexed)] }
+    // 16 签（4 种子）：1 号位置 1、2 号位置 16，3/4 号落在第 8、9 行（随机分配）
+    16: {
+        '3-4':   [8, 9],
+    },
     32: {
         '3-4':   [9, 24],
         '5-8':   [8, 16, 17, 25],

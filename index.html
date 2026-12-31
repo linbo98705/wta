@@ -920,9 +920,11 @@
             // 面积超限会被系统静默截断，宁可整体缩小也要保证内容完整
             scale = Math.max(0.6, Math.sqrt(EXPORT_MAX_CANVAS_AREA / area));
         }
-        // 单边也限制在 8192px 内，超出 iOS canvas 单边上限同样会被截断
-        const dimScale = Math.min(1, 8192 / Math.max(cssWidth, captureH));
-        scale = Math.min(scale, Math.max(0.6, dimScale));
+        // 单边也限制在 8192px 内，超出 iOS canvas 单边上限同样会被截断。
+        // 必须按 scale 后的最终像素尺寸判断：旧写法 Math.min(1, 8192/原始尺寸)
+        // 在内容不超长时恒为 1，再与 scale 取 min 会把正常的 2 倍渲染错误压成 1 倍。
+        const dimLimit = 8192 / Math.max(cssWidth, captureH);
+        if (scale > dimLimit) scale = Math.max(0.6, dimLimit);
         return html2canvas(el, Object.assign({}, opts, {
             scale: scale,
             width: cssWidth,
@@ -1002,9 +1004,12 @@
         prepareExportWrapper(wrapper);
         if (!headerSection) return;
         const header = headerSection.cloneNode(true);
-        header.style.setProperty('background', 'transparent', 'important');
         wrapper.appendChild(header);
+        // 非香港赛主题：保留 .tournament-header 自带的主题色线性渐变底（CSS 变量在克隆节点上仍生效）。
+        // 不能对所有主题无条件清空背景——渐变只在下面 hk-open 分支重建，
+        // purple/hard 等主题被清成 transparent 后导出图标题区就只剩白底（布里斯班等赛事反馈“没有背景”）。
         if (document.body.dataset.theme !== 'hk-open') return;
+        header.style.setProperty('background', 'transparent', 'important');
         const heroImg = await loadHeroImage();
         // 等一帧，确保克隆的 header 已完成布局，能取到准确宽高
         await new Promise(function(r) { requestAnimationFrame(function() { r(); }); });
